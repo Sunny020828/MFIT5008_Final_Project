@@ -1,0 +1,15 @@
+# Local and generated files
+.DS_Store
+__MACOSX/
+.Rhistory
+.RData
+.RDataTmp*
+.Rproj.user/
+.Renviron
+.env
+data/*
+!data/README.md
+data_clean/
+signals/
+output/
+Rmd/*.html

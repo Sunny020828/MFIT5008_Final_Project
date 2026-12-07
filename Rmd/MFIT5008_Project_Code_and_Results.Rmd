@@ -1,0 +1,117 @@
+---
+title: "MFIT 5008 Group Project: Momentum in Hong Kong Stock Futures"
+output: html_document
+---
+Name: ZHANG Yueyang, LUO Yinhan
+```{r}
+library(tidyverse)
+library(knitr)
+# This file lives in <project>/Rmd/. The project folder is one level up.
+PROJECT_ROOT <- normalizePath("..")
+opts_chunk$set(message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+options(width = 120)
+show_csv <- function(path, digits = 4, n = Inf) {
+  x <- read_csv(file.path(PROJECT_ROOT, path), show_col_types = FALSE)
+  kable(head(x, n), digits = digits)
+}
+show_fig <- function(path) include_graphics(file.path(PROJECT_ROOT, path))
+```
+This document shows every line of the submitted code (folder `code/`) and the results it produces. Each code chunk below is the full content of one script, run in order, exactly as `code/run_all.R` runs them. The EMD signal is read from the cache `signals/emd_J6.rds` when it exists; delete that file (or set `emd_recompute = TRUE` in `code/00_config.R`) to recompute it, which takes about 1.5 hours.
+
+Note on EMD: the EMD results in the report were computed with the Python package PyEMD. The R package `EMD` used here has different sifting defaults, so the EMD rows below differ from the report (see the report's Appendix). All other results equal the report.
+
+0. Configuration (`code/00_config.R`)
+```{r, code = readLines("../code/00_config.R")}
+```
+
+1. Data cleaning: front-contract returns, monthly returns, quote episodes and liquidation (`code/01_clean_data.R`)
+```{r, code = readLines("../code/01_clean_data.R")}
+```
+
+2. Sample construction and summary statistics (`code/02_data_summary.R`)
+```{r, code = readLines("../code/02_data_summary.R")}
+```
+```{r}
+show_csv("output/data/sample_construction.csv")
+show_csv("output/data/descriptive_statistics.csv")
+show_csv("output/data/variance_ratio.csv")
+```
+```{r, out.width = "75%"}
+show_fig("output/figures/data_names_per_month.png")
+```
+
+3. Portfolio engines and statistics (`code/03_engine.R`)
+```{r, code = readLines("../code/03_engine.R")}
+```
+
+4. Replication of Jegadeesh and Titman (1993), full sample (`code/10_replication_jt.R`)
+```{r, code = readLines("../code/10_replication_jt.R")}
+```
+```{r}
+show_csv("output/replication/jt_strategies.csv")
+show_csv("output/replication/jt_deciles_market_model.csv")
+show_csv("output/replication/jt_robustness.csv")
+cat(readLines(file.path(PROJECT_ROOT, "output/replication/key_results.txt")), sep = "\n")
+```
+```{r, out.width = "90%"}
+show_fig("output/figures/jt_heatmap.png")
+```
+
+5. EMD momentum signal (`code/20_signal_emd.R`)
+```{r, code = readLines("../code/20_signal_emd.R")}
+```
+```{r, out.width = "75%"}
+show_fig("output/figures/emd_illustration.png")
+```
+
+6. Residual momentum signals: HK market, APAC FF3, APAC FF5 (`code/21_signal_residual.R`)
+```{r, code = readLines("../code/21_signal_residual.R")}
+```
+
+7. Volatility-adjusted momentum signal (`code/22_signal_va.R`)
+```{r, code = readLines("../code/22_signal_va.R")}
+```
+
+8. Quality momentum signal (`code/23_signal_quality.R`)
+```{r, code = readLines("../code/23_signal_quality.R")}
+```
+
+9. Variant comparison, J = 6, K = 6 (`code/30_compare.R`)
+```{r, code = readLines("../code/30_compare.R")}
+```
+Full-sample net performance:
+```{r}
+show_csv("output/compare/full_sample_performance.csv")
+```
+Paired HAC tests against the matched vanilla portfolio (Holm-adjusted across six variants):
+```{r}
+show_csv("output/compare/paired_summary.csv")
+```
+Rank IC, deciles and ranking overlap:
+```{r}
+show_csv("output/compare/report_rank_ic.csv")
+show_csv("output/compare/report_deciles.csv")
+show_csv("output/compare/rank_overlap_summary.csv")
+```
+```{r, out.width = "90%"}
+show_fig("output/figures/cumulative.png")
+```
+
+10. Diagnostics: annual IC and attribution, VA horizon IC, conditional ID groups, market beta (`code/31_diagnostics.R`)
+```{r, code = readLines("../code/31_diagnostics.R")}
+```
+```{r}
+show_csv("output/diagnostics/annual_vanilla_bridge.csv")
+show_csv("output/diagnostics/va_ic_decay_summary.csv")
+show_csv("output/diagnostics/conditional_ID_summary.csv")
+show_csv("output/diagnostics/annual_beta_attribution.csv")
+```
+```{r, out.width = "90%"}
+show_fig("output/figures/annual_ic.png")
+show_fig("output/figures/annual_attribution.png")
+show_fig("output/figures/mechanisms.png")
+```
+
+```{r}
+sessionInfo()
+```
